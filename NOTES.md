@@ -32,3 +32,17 @@
 * **Reduction Operators:** Placing `&in`, `|in`, or `^in` before a single bus collapses all its bits into a 1-bit AND, OR, or parity XOR result.
 * **Concatenation (`{ }`):** Joins signals from MSB to LSB (`{a, b, 2'b11}`) and can also sit on the left side (`assign {w, x, y, z} = ...;`) to split a wide bus. Every literal inside `{ }` must specify its bit-width.
 
+## Day 4 — Bit Reversal, Replication & Modules
+* **Vector Reversal:** Reverse a bus by listing its bits backwards inside `{ }` (`{in[0], in[1], ..., in[7]}`). `in[0:7]` is invalid because the slice must match the `[7:0]` declaration.
+* **Loops Are Unrolled:** A `for` loop in `always @(*)` or a `generate` block gets unrolled at compile time into plain wires—nothing actually iterates in hardware.
+* **Replication (`{N{x}}`):** Copies `x` N times (`{3{2'b10}}` -> `6'b101010`). The replication needs its own braces, so combining it looks like `{ {24{in[7]}}, in }`.
+* **Sign Extension:** Widen a signed number by copying its MSB into the new upper bits (`8'b1111_1011` (-5) -> `32'hFFFF_FFFB`, still -5).
+* **More Replication (Pairwise Compare):** XNOR two 25-bit vectors to compare every input against every input (5 × 5 = 25 bits):
+  * `{{5{a}}, {5{b}}, ...}` -> `aaaaa bbbbb ccccc ddddd eeeee`
+  * `{5{a,b,c,d,e}}` -> `abcde abcde abcde abcde abcde`
+  * Each `out` bit is `1` when its two inputs match (`out[24]` = `a` vs `a`, `out[23]` = `a` vs `b`).
+* **Module Instantiation:** `mod_a instance1 ( .in1(a), .in2(b), .out(out) );` places a copy of another module inside yours. `.in1(a)` connects the submodule's port `in1` to my wire `a`, and connecting by name is safer than by position.
+
+## Day 4 - Special note
+> **Special Note — Hardware `for` Loops (Preview from `vector_reversal_1`):**
+> Instead of manually listing `{in, in, ...}` for wide buses, Verilog can use a `for` loop inside an `always @(*)` block (`out[i] = in[7 - i];`). Unlike C loops that execute sequentially over time, hardware `for` loops **unroll into parallel physical wires** during synthesis (covered later in *Procedures* & *More Verilog Features*).
