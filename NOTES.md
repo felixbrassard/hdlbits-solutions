@@ -32,3 +32,19 @@
 * **Reduction Operators:** Placing `&in`, `|in`, or `^in` before a single bus collapses all its bits into a 1-bit AND, OR, or parity XOR result.
 * **Concatenation (`{ }`):** Joins signals from MSB to LSB (`{a, b, 2'b11}`) and can also sit on the left side (`assign {w, x, y, z} = ...;`) to split a wide bus. Every literal inside `{ }` must specify its bit-width.
 
+
+## Day 4 — Bit Reversal, Replication & Modules
+* **Vector Reversal (`vector_reversal_1`):** List the bits in the opposite order inside `{ }` (`{in[0], in[1], ..., in[7]}`). Writing `in[0:7]` does not work, because a slice must follow the declared `[7:0]` direction. Reversal is pure rewiring and costs zero gates.
+* **Loops Describe Hardware, Not Time:** A `for` loop inside `always @(*)` or a `generate` block can also reverse bits, but the synthesizer unrolls it at compile time into the same 8 wires. Nothing "iterates" in the real circuit.
+* **Replication (`{N{x}}`):** Copies `x` N times, so `{3{2'b10}}` = `6'b101010`. N must be a constant, and the replication needs its own outer braces, so mixing it with other signals looks like `{ {24{in[7]}}, in }` (inner braces = replicate, outer braces = concatenate).
+* **Sign Extension (`replication_operator`):** To widen a signed number without changing its value, copy its sign bit (MSB) into all the new upper bits. `8'b1111_1011` (-5) becomes `32'hFFFF_FFFB` (still -5), and `8'b0000_0101` (+5) becomes `32'h0000_0005`.
+* **More Replication (`more_replication`), explained plainly:**
+  * The goal is to compare every input against every input (including itself): 5 × 5 = 25 comparisons, which is why `out` is 25 bits wide.
+  * Vector 1 repeats each input 5 times in a row: `{5{a}, 5{b}, ...}` = `aaaaa bbbbb ccccc ddddd eeeee`.
+  * Vector 2 repeats the whole group 5 times: `{5{a,b,c,d,e}}` = `abcde abcde abcde abcde abcde`.
+  * Stacking them lines up every pair exactly once: the first group of 5 compares `a` with `a,b,c,d,e`, the next group compares `b` with `a,b,c,d,e`, and so on.
+  * XNOR outputs `1` when two bits are equal, so each `out` bit answers "do these two inputs match?" (e.g. `out[24]` is `a` vs `a`, always `1`; `out[23]` is `a` vs `b`).
+  * `~x ^ y` gives the same result as `~(x ^ y)`, so writing `~{...} ^ {...}` is a valid XNOR of the two vectors.
+* **Module Instantiation (`modules`):** `mod_a instance1 ( ... );` drops a copy of another module inside yours, like placing a chip on a board. Format: `module_name instance_name ( ports );`.
+* **Connecting Ports by Name:** `.in1(a)` means "the submodule's port `in1` connects to my wire `a`." Named connections are safer than positional ones (`mod_a inst (a, b, out);`) because the order of ports can't silently get mixed up.
+* **Module Hierarchy:** Modules are never defined inside other modules; each is written separately and then instantiated, building a tree of modules from simple blocks.
