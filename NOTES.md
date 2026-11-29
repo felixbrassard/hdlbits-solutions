@@ -40,7 +40,7 @@
 * **Sign Extension (`replication_operator`):** To widen a signed number without changing its value, copy its sign bit (MSB) into all the new upper bits. `8'b1111_1011` (-5) becomes `32'hFFFF_FFFB` (still -5), and `8'b0000_0101` (+5) becomes `32'h0000_0005`.
 * **More Replication (`more_replication`), explained plainly:**
   * The goal is to compare every input against every input (including itself): 5 × 5 = 25 comparisons, which is why `out` is 25 bits wide.
-  * Vector 1 repeats each input 5 times in a row: `{5{a}, 5{b}, ...}` = `aaaaa bbbbb ccccc ddddd eeeee`.
+  * Vector 1 repeats each input 5 times in a row: `{{5{a}}, {5{b}}, ...}` = `aaaaa bbbbb ccccc ddddd eeeee`.
   * Vector 2 repeats the whole group 5 times: `{5{a,b,c,d,e}}` = `abcde abcde abcde abcde abcde`.
   * Stacking them lines up every pair exactly once: the first group of 5 compares `a` with `a,b,c,d,e`, the next group compares `b` with `a,b,c,d,e`, and so on.
   * XNOR outputs `1` when two bits are equal, so each `out` bit answers "do these two inputs match?" (e.g. `out[24]` is `a` vs `a`, always `1`; `out[23]` is `a` vs `b`).
