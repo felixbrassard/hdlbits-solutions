@@ -46,3 +46,8 @@
 ## Day 4 - Special note
 > **Special Note — Hardware `for` Loops (Preview from `vector_reversal_1`):**
 > Instead of manually listing `{in, in, ...}` for wide buses, Verilog can use a `for` loop inside an `always @(*)` block (`out[i] = in[7 - i];`). Unlike C loops that execute sequentially over time, hardware `for` loops **unroll into parallel physical wires** during synthesis (covered later in *Procedures* & *More Verilog Features*).
+
+## Day 5 — Connecting Ports
+* **By Position:** `mod_a instance1 ( out1, out2, a, b, c, d );` Wires are plugged in the same order as the submodule's port list, so the order has to match exactly. A wrong order or a wrong count silently wires the wrong pins or errors out.
+* **By Name:** `mod_a instance1 ( .out1(out1), .out2(out2), .in1(a), .in2(b), .in3(c), .in4(d) );` `.in1(a)` plugs my wire `a` into the submodule's pin `in1`. Order doesn't matter, and it is safer than by position.
+* **Syntax error:** An instance has no `=`. It is `module_name instance_name ( ... );`, not an assignment.
