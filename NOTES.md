@@ -43,7 +43,7 @@
   * Each `out` bit is `1` when its two inputs match (`out[24]` = `a` vs `a`, `out[23]` = `a` vs `b`).
 * **Module Instantiation:** `mod_a instance1 ( .in1(a), .in2(b), .out(out) );` places a copy of another module inside yours. `.in1(a)` connects the submodule's port `in1` to my wire `a`, and connecting by name is safer than by position.
 
-## Day 4 - Special note
+## Day 4 (Part 2)- Special note
 > **Special Note — Hardware `for` Loops (Preview from `vector_reversal_1`):**
 > Instead of manually listing `{in, in, ...}` for wide buses, Verilog can use a `for` loop inside an `always @(*)` block (`out[i] = in[7 - i];`). Unlike C loops that execute sequentially over time, hardware `for` loops **unroll into parallel physical wires** during synthesis (covered later in *Procedures* & *More Verilog Features*).
 
