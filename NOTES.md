@@ -51,3 +51,9 @@
 * **By Position:** `mod_a instance1 ( out1, out2, a, b, c, d );` Wires are plugged in the same order as the submodule's port list, so the order has to match exactly. A wrong order or a wrong count silently wires the wrong pins or errors out.
 * **By Name:** `mod_a instance1 ( .out1(out1), .out2(out2), .in1(a), .in2(b), .in3(c), .in4(d) );` `.in1(a)` plugs my wire `a` into the submodule's pin `in1`. Order doesn't matter, and it is safer than by position.
 * **Syntax error:** An instance has no `=`. It is `module_name instance_name ( ... );`, not an assignment.
+
+## Day 6: Chaining Modules (Shift Registers)
+* **Three modules (module_shift):** Chain three `my_dff` flip-flops in a row: `d -> w1 -> w2 -> q`. `wire w1, w2;` are the links between stages, and all three share the same `clk`. Each clock edge, the data moves forward one stage.
+* **Modules and vectors (module_shift8):** Same chain, but 8 bits wide using `my_dff8` with `[7:0]` wires `q1, q2, q3`. Then a `case (sel)` in `always @(*)` picks the output: `0 -> d`, `1 -> q1`, `2 -> q2`, `3 -> q3`. So `sel` chooses how many clock cycles of delay you get.
+* **Important:** Instantiate the same small module several times and connect them with wires. A mux (`case`) then selects between the taps.
+* **Remember:** The output `q` is assigned inside `always`, so it must be `output reg`. The wires between modules stay `wire`.
